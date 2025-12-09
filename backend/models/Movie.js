@@ -9,9 +9,13 @@ const Movie = sequelize.define(
       primaryKey: true,
       allowNull: false,
     },
-    title: {
+    name: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    img: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
     genreIds: {
       type: DataTypes.JSON, // 핵심: 배열 저장용

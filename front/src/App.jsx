@@ -1,50 +1,50 @@
 // src/App.jsx
 import { useState } from "react";
 import Home from "./components/Home";
-import Tournament from "./components/Tournament";
+import TournamentPage from "./components/Tournament";
 import Result from "./components/Result";
-import Loading from "./components/Loading";
-import { useMovies } from "./hooks/useMovies";
-import { pickRandomMovies } from "./utils/pickRandomMovies";
 
-export default function App() {
-  const { movies, loading } = useMovies();
-  const [stage, setStage] = useState("home"); // home | tournament | result
-  const [roundMovies, setRoundMovies] = useState([]);
+function App() {
+  const [phase, setPhase] = useState("home"); // "home" | "tournament" | "result"
+  const [genre, setGenre] = useState("ALL");
+  const [round, setRound] = useState(null);
   const [winner, setWinner] = useState(null);
 
-  if (loading) return <Loading />;
-
-  function handleSelectRound(roundCount) {
-    const selected = pickRandomMovies(movies, roundCount);
-    setRoundMovies(selected);
-    setStage("tournament");
-  }
-
-  function handleFinish(movie) {
-    setWinner(movie);
-    setStage("result");
-  }
-
-  function handleRestart() {
+  // Home에서 "시작하기" 눌렀을 때
+  const handleStart = (selectedGenre, selectedRound) => {
+    setGenre(selectedGenre);
+    setRound(selectedRound);
     setWinner(null);
-    setRoundMovies([]);
-    setStage("home");
-  }
+    setPhase("tournament");
+  };
+
+  // Tournament에서 우승자가 결정됐을 때
+  const handleFinish = (winnerMovie) => {
+    setWinner(winnerMovie);
+    setPhase("result");
+  };
+
+  // Result에서 "다시하기"
+  const handleRestart = () => {
+    setGenre("ALL");
+    setRound(null);
+    setWinner(null);
+    setPhase("home");
+  };
 
   return (
-    <div>
-      {stage === "home" && <Home onSelectRound={handleSelectRound} />}
-      {stage === "tournament" && (
-        <Tournament
-          movies={roundMovies}
-          onFinish={handleFinish}
-          onBack={() => setStage("home")}
-        />
+    <>
+      {phase === "home" && <Home onStart={handleStart} />}
+
+      {phase === "tournament" && (
+        <TournamentPage genre={genre} round={round} onFinish={handleFinish} />
       )}
-      {stage === "result" && (
+
+      {phase === "result" && (
         <Result movie={winner} onRestart={handleRestart} />
       )}
-    </div>
+    </>
   );
 }
+
+export default App;
